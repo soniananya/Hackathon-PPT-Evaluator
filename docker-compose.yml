@@ -1,0 +1,51 @@
+services:
+  db:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hpe
+      POSTGRES_PASSWORD: hpe
+      POSTGRES_DB: hpe
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hpe -d hpe"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    restart: unless-stopped
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://hpe:hpe@db:5432/hpe
+      STORAGE_DIR: /app/data/storage
+      SAMPLES_DIR: /samples
+      CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - storage:/app/data/storage
+      - ./samples:/samples:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  storage:

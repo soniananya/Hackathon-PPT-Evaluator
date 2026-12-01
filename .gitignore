@@ -1,0 +1,25 @@
+# secrets
+.env
+backend/.env
+frontend/.env.local
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/data/
+# node
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+# os/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# generated
+samples/_render/
+required/
+dist/
